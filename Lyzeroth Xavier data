@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, maximum-scale=3.0">
+    <title>Ghost - Mobile Profile</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0f0f0f 0%, #1a1a1a 50%, #2d2d2d 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+            padding: 0;
+            overflow-x: hidden;
+            line-height: 1.4;
+        }
+        
+        .container {
+            width: 100%;
+            padding: 15px;
+            margin: 0;
+        }
+        
+        /* Mobile Header */
+        .mobile-header {
+            background: linear-gradient(135deg, #ff0000, #cc0000, #8b0000);
+            padding: 25px 20px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+            box-shadow: 0 8px 25px rgba(255, 0, 0, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .mobile-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: shimmer 3s ease-in-out infinite;
+        }
+        
+        @keyframes shimmer {
+            0%, 100% { transform: translateX(-100%) translateY(-100%) rotate(0deg); }
+            50% { transform: translateX(0%) translateY(0%) rotate(180deg); }
+        }
+        
+        .mobile-header h1 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.8);
+            margin-bottom: 8px;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .mobile-header .subtitle {
+            font-size: 0.9rem;
+            opacity: 0.95;
+            font-weight: 400;
+            position: relative;
+            z-index: 2;
+        }
+        
+        /* Card System */
+        .card {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 18px;
+            padding: 20px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .card:active {
+            transform: scale(0.98);
+        }
+        
+        .card h3 {
+            color: #ff6b6b;
+            margin-bottom: 18px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            border-bottom: 2px solid #ff6b6b;
+            padding-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        /* Mobile Identity Grid */
+        .identity-mobile {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+        
+        .info-item {
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.2));
+            padding: 15px;
+            border-radius: 12px;
+            border-left: 4px solid #ff6b6b;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.2);
+        }
+        
+        .info-item strong {
+            color: #ff8e8e;
+            display: block;
+            margin-bottom: 6px;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .info-item span {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #fff;
+        }
+        
+        /* Mobile Chart */
+        .chart-container {
+            position: relative;
+            height: 280px;
+            margin: 15px 0;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+            padding: 10px;
+        }
+        
+        /* Mobile Stats */
+        .stats-mobile {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+        
+        .stat-item {
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.2));
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .stat-content {
+            width: 100%;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .stat-name {
+            font-weight: 600;
+            font-size: 1rem;
+            color: #e0e0e0;
+        }
+        
+        .stat-value {
+            font-weight: 800;
+            font-size: 1.1rem;
+            color: #fff;
+            background: linear-gradient(45deg, #ff6b6b, #ff8e8e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .stat-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            background: linear-gradient(90deg, 
+                rgba(255, 107, 107, 0.3) 0%, 
+                rgba(255, 107, 107, 0.1) 70%, 
+                transparent 100%);
+            transition: width 2s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 12px;
+        }
+        
+        /* Skills Mobile */
+        .skill-card {
+            background: linear-gradient(135deg, 
+                rgba(255, 107, 107, 0.15), 
+                rgba(255, 107, 107, 0.05));
+            border: 1px solid rgba(255, 107, 107, 0.3);
+            border-radius: 15px;
+            padding: 18px;
+            margin-bottom: 15px;
+            position: relative;
+        }
+        
+        .skill-title {
+            color: #ff6b6b;
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .skill-effects {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 12px;
+        }
+        
+        .skill-effect {
+            display: block;
+            color: #fff;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            padding-left: 15px;
+            position: relative;
+        }
+        
+        .skill-effect:before {
+            content: '•';
+            color: #ff6b6b;
+            font-weight: bold;
+            position: absolute;
+            left: 0;
+        }
+        
+        .skill-lore {
+            font-style: italic;
+            color: #ccc;
+            border-left: 3px solid #ff6b6b;
+            padding-left: 12px;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 10px;
+            border-radius: 8px;
+        }
+        
+        /* Inventory Mobile */
+        .inventory-mobile {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+        }
+        
+        .inventory-item {
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.3));
+            padding: 15px 10px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid rgba(255, 107, 107, 0.3);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .inventory-item:active {
+            transform: scale(0.95);
+            border-color: #ff6b6b;
+        }
+        
+        .item-name {
+            font-weight: 700;
+            font-size: 1rem;
+            color: #fff;
+            margin-bottom: 5px;
+        }
+        
+        .item-desc {
+            font-size: 0.8rem;
+            color: #ccc;
+            line-height: 1.3;
+        }
+        
+        /* Financial Mobile */
+        .financial-mobile {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+        
+        .money-card {
+            background: linear-gradient(135deg, #1a4a1a, #2d5a2d);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            border: 1px solid #4CAF50;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .money-label {
+            font-size: 0.9rem;
+            color: #a5d6a7;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .money-amount {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #4CAF50;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .financial-note {
+            background: rgba(255, 107, 107, 0.1);
+            border: 1px solid rgba(255, 107, 107, 0.3);
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+        
+        /* Warning Banner Mobile */
+        .warning-mobile {
+            background: linear-gradient(135deg, #8B0000, #DC143C, #FF4500);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin: 25px 0;
+            border: 2px solid #FF6B6B;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .warning-mobile::before {
+            content: '⚠️';
+            position: absolute;
+            top: -20px;
+            right: -20px;
+            font-size: 60px;
+            opacity: 0.1;
+            transform: rotate(15deg);
+        }
+        
+        .warning-mobile h3 {
+            color: #FFD700;
+            margin-bottom: 12px;
+            font-size: 1.2rem;
+            border: none;
+            padding: 0;
+        }
+        
+        .warning-mobile p {
+            line-height: 1.5;
+            font-size: 0.9rem;
+        }
+        
+        /* Expandable Sections */
+        .expandable {
+            cursor: pointer;
+        }
+        
+        .expandable .toggle-icon {
+            float: right;
+            transition: transform 0.3s ease;
+            font-size: 1.2rem;
+        }
+        
+        .expandable.expanded .toggle-icon {
+            transform: rotate(180deg);
+        }
+        
+        .expandable-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+        
+        .expandable.expanded .expandable-content {
+            max-height: 2000px;
+        }
+        
+        /* Touch optimizations */
+        @media (max-width: 480px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .mobile-header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .card {
+                padding: 15px;
+                margin-bottom: 15px;
+            }
+            
+            .inventory-mobile {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .chart-container {
+                height: 250px;
+            }
+        }
+        
+        /* Dark mode enhancements */
+        @media (prefers-color-scheme: dark) {
+            .card {
+                background: rgba(255, 255, 255, 0.05);
+                border: 1px solid rgba(255, 255, 255, 0.1);
+            }
+        }
+        
+        /* Loading animation */
+        .loading {
+            opacity: 0;
+            animation: fadeIn 1s ease-out forwards;
+        }
+        
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="mobile-header">
+            <h1>🜏 GHOST</h1>
+            <div class="subtitle">Lyzeroth Xavier | Elite Operative</div>
+        </div>
+        
+        <!-- Identity Card -->
+        <div class="card loading">
+            <h3 class="expandable" onclick="toggleExpand(this)">
+                👤 Identity
+                <span class="toggle-icon">▼</span>
+            </h3>
+            <div class="expandable-content">
+                <div class="identity-mobile">
+                    <div class="info-item">
+                        <strong>Real Name</strong>
+                        <span>Lyzeroth Xavier</span>
+                    </div>
+                    <div class="info-item">
+                        <strong>Codename</strong>
+                        <span>Simon "Ghost" Riley</span>
+                    </div>
+                    <div class="info-item">
+                        <strong>Age</strong>
+                        <span>31 Years</span>
+                    </div>
+                    <div class="info-item">
+                        <strong>Cover Job</strong>
+                        <span>Doctor</span>
+                    </div>
+                    <div class="info-item">
+                        <strong>True Job</strong>
+                        <span>Professional Hitman</span>
+                    </div>
+                    <div class="info-item">
+                        <strong>Organization</strong>
+                        <span>HFB: Crimson Pandora</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Stats Radar -->
+        <div class="card loading">
+            <h3>📊 Combat Analysis</h3>
+            <div class="chart-container">
+                <canvas id="mobileRadar"></canvas>
+            </div>
+        </div>
+        
+        <!-- Detailed Stats -->
+        <div class="card loading">
+            <h3 class="expandable" onclick="toggleExpand(this)">
+                ⚡ Complete Statistics
+                <span class="toggle-icon">▼</span>
+            </h3>
+            <div class="expandable-content">
+                <div class="stats-mobile">
+                    <div class="stat-item">
+                        <div class="stat-content">
+                            <span class="stat-name">Strength</span>
+                            <span class="stat-value">97/100</span>
+                        </div>
+                        <div class="stat-bg" data-width="97%"></div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-content">
+                            <span class="stat-name">Speed</span>
+                            <span class="stat-value">94/100</span>
+                        </div>
+                        <div class="stat-bg" data-width="94%"></div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-content">
+                            <span class="stat-name">Agility</span>
+                            <span class="stat-value">92/100</span>
+                        </div>
+                        <div class="stat-bg" data-width="92%"></div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-content">
+                            <span class="stat-name">Endurance</span>
+                            <span class="stat-value">95/100</span>
+                        </div>
+                        <div class="stat-bg" data-width="95%"></div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-content">
+                            <span class="stat-name">Durability</span>
+                            <span class="stat-value">96/100</span>
+                        </div>
+                        <div class="stat-bg" data-width="96%"></div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-content">
+                            <span class="stat-name">Stamina</span>
+                            <span class="stat-value">94/100</span>
+                        </div>
+                        <div class="stat-bg" data-width="94%"></div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-content">
+                            <span class="stat-name">Intelligence</span>
+                            <span class="stat-value">142+ IQ</span>
+                        </div>
+                        <div class="stat-bg" data-width="95%"></div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-content">
+                            <span class="stat-name">Stealth</span>
+                            <span class="stat-value">99/100</span>
+                        </div>
+                        <div class="stat-bg" data-width="99%"></div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-content">
+                            <span class="stat-name">Marksmanship</span>
+                            <span class="stat-value">98/100</span>
+                        </div>
+                        <div class="stat-bg" data-width="98%"></div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-content">
+                            <span class="stat-name">Combat Skill</span>
+                            <span class="stat-value">97/100</span>
+                        </div>
+                        <div class="stat-bg" data-width="97%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Passive Skills -->
+        <div class="card loading">
+            <h3 class="expandable" onclick="toggleExpand(this)">
+                🎯 Special Abilities
+                <span class="toggle-icon">▼</span>
+            </h3>
+            <div class="expandable-content">
+                <div class="skill-card">
+                    <div class="skill-title">⚫ Ghost Protocol</div>
+                    <div class="skill-effects">
+                        <span class="skill-effect">Noise reduction 35%</span>
+                        <span class="skill-effect">Movement traces undetectable</span>
+                        <span class="skill-effect">First stealth hit = critical</span>
+                        <span class="skill-effect">Invisible to radar/scanners</span>
+                    </div>
+                    <div class="skill-lore">
+                        Enemies think he doesn't exist... until their heads are tilted 90°. A phantom leaving only death trails.
+                    </div>
+                </div>
+                
+                <div class="skill-card">
+                    <div class="skill-title">🦅 Predator's Instinct</div>
+                    <div class="skill-effects">
+                        <span class="skill-effect">360° Combat Awareness (20m radius)</span>
+                        <span class="skill-effect">Auto-target prioritization</span>
+                        <span class="skill-effect">Immune to panic & suppression</span>
+                        <span class="skill-effect">+15% damage vs distracted enemies</span>
+                        <span class="skill-effect">Increasingly brutal over time</span>
+                    </div>
+                    <div class="skill-lore">
+                        Not just hiding, but hunting. Enemy movements are predicted before they happen.
+                    </div>
+                </div>
+                
+              
